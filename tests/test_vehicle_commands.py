@@ -340,6 +340,34 @@ def _climate_bodies(sent: list[dict[str, Any]]) -> list[str]:
     ]
 
 
+@pytest.mark.parametrize(
+    ("engine_type", "body_key"),
+    [(ENGINE_TYPES.EV, "remoteControl"), (ENGINE_TYPES.ICE, "setting")],
+)
+@pytest.mark.parametrize(("steering_wheel", "heating"), [(2, 1), (1, 0), (None, 1)])
+def test_ca_climate_sends_steering_wheel_level(
+    engine_type: ENGINE_TYPES,
+    body_key: str,
+    steering_wheel: int | None,
+    heating: int,
+    sent_requests: list[dict[str, Any]],
+) -> None:
+    api, token, vehicle = _ca_ev(BRAND_KIA, "G3", model="EV9")
+    vehicle.engine_type = engine_type
+    api.start_climate(
+        token,
+        vehicle,
+        ClimateRequestOptions(steering_wheel=steering_wheel, heating=heating),
+    )
+    body = sent_requests[-1]["body"][body_key]
+    if steering_wheel is None:
+        assert "steerWheelHeat_step2" not in body
+        assert "sideBackWindowHeat" not in body
+    else:
+        assert body["steerWheelHeat_step2"] == steering_wheel
+        assert body["sideBackWindowHeat"] == heating
+
+
 @pytest.mark.parametrize("brand", [BRAND_HYUNDAI, BRAND_KIA])
 def test_ca_g3_climate_falls_back_to_hvac_info_on_6452(
     brand: str,

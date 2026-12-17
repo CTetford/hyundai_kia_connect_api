@@ -1,0 +1,50 @@
+{
+    "_fixture_meta": {
+        "source": "lstvhclsts and nxtsvc: live reads from kiaconnect.ca on a 2026 Kia EV9 (G3, CCS2), 2026-11-21. selsoc, gtmvrlst, gtmvrrpt: the shared CA captures in updates/responses (same as ca_kia_niro_ev_2022_cached), because a failed read of those raises.",
+        "not_captured": [
+            "POST vrfypin",
+            "POST alerts/maintenance/evTripDetails",
+            "GET v2/rc/ev/getrescharge"
+        ],
+        "description": "G3 EV status with a 2-step heated steering wheel (steerWheelHeat_step2)."
+    },
+    "implementation": {
+        "region": "Canada",
+        "brand": "Kia"
+    },
+    "vehicle": {
+        "id": "VEHICLE-1",
+        "VIN": "TESTVIN0000000001",
+        "engine_type": "EV",
+        "year": 2026
+    },
+    "responses": {
+        "POST /tods/api/lstvhclsts": {
+            "body": "$fixture:updates/responses/ca_kia_ev9_lstvhclsts.json"
+        },
+        "POST /tods/api/nxtsvc": {
+            "body": "$fixture:updates/responses/ca_kia_ev9_nxtsvc.json"
+        },
+        "POST /tods/api/vrfypin": {
+            "status": 503,
+            "body": null
+        },
+        "POST /tods/api/evc/selsoc": {
+            "body": "$fixture:updates/responses/ca_selsoc.json"
+        },
+        "POST /tods/api/alerts/maintenance/evTripDetails": {
+            "status": 503,
+            "body": null
+        },
+        "POST /tods/api/gtmvrlst": {
+            "body": "$fixture:updates/responses/ca_gtmvrlst.json"
+        },
+        "POST /tods/api/gtmvrrpt": {
+            "body": "$fixture:updates/responses/ca_gtmvrrpt.json"
+        },
+        "GET /tods/api/v2/rc/ev/getrescharge": {
+            "status": 503,
+            "body": null
+        }
+    }
+}
