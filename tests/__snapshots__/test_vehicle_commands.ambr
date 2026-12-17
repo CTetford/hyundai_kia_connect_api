@@ -221,6 +221,66 @@
     ]),
   })
 # ---
+# name: test_ca_g3_charge_limits_use_socset[Hyundai]
+  dict({
+    'requests': list([
+      dict({
+        'body': dict({
+          'pin': '1234',
+        }),
+        'method': 'POST',
+        'url': 'https://mybluelink.ca/tods/api/vrfypin',
+      }),
+      dict({
+        'body': dict({
+          'pin': '1234',
+          'targetSOClist': list([
+            dict({
+              'plugType': 0,
+              'targetSOClevel': 90,
+            }),
+            dict({
+              'plugType': 1,
+              'targetSOClevel': 80,
+            }),
+          ]),
+        }),
+        'method': 'POST',
+        'url': 'https://mybluelink.ca/tods/api/v2/ev/reserv/socset',
+      }),
+    ]),
+  })
+# ---
+# name: test_ca_g3_charge_limits_use_socset[Kia]
+  dict({
+    'requests': list([
+      dict({
+        'body': dict({
+          'pin': '1234',
+        }),
+        'method': 'POST',
+        'url': 'https://kiaconnect.ca/tods/api/vrfypin',
+      }),
+      dict({
+        'body': dict({
+          'pin': '1234',
+          'targetSOClist': list([
+            dict({
+              'plugType': 0,
+              'targetSOClevel': 90,
+            }),
+            dict({
+              'plugType': 1,
+              'targetSOClevel': 80,
+            }),
+          ]),
+        }),
+        'method': 'POST',
+        'url': 'https://kiaconnect.ca/tods/api/v2/ev/reserv/socset',
+      }),
+    ]),
+  })
+# ---
 # name: test_ca_schedule_charge_payload[disable_keeps_window]
   dict({
     'requests': list([

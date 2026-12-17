@@ -341,6 +341,18 @@ def _climate_bodies(sent: list[dict[str, Any]]) -> list[str]:
 
 
 @pytest.mark.parametrize("brand", [BRAND_HYUNDAI, BRAND_KIA])
+def test_ca_g3_charge_limits_use_socset(
+    brand: str,
+    sent_requests: list[dict[str, Any]],
+    snapshot: SnapshotAssertion,
+) -> None:
+    api, token, vehicle = _ca_ev(brand, "G3", model="EV9")
+    api.set_charge_limits(token, vehicle, 80, 90)
+    assert sent_requests[-1]["url"].endswith("v2/ev/reserv/socset")
+    assert {"requests": sent_requests} == snapshot
+
+
+@pytest.mark.parametrize("brand", [BRAND_HYUNDAI, BRAND_KIA])
 def test_ca_g3_climate_falls_back_to_hvac_info_on_6452(
     brand: str,
     command_response: tuple[list[dict[str, Any]], dict[str, Any]],

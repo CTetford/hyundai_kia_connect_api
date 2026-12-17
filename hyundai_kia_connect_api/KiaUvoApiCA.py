@@ -1592,31 +1592,42 @@ class KiaUvoApiCA(ApiImpl):
     def set_charge_limits(
         self, token: Token, vehicle: Vehicle, ac: int, dc: int
     ) -> str:
-        url = self.API_URL + "evc/setsoc"
         headers = self.API_HEADERS.copy()
         headers["accessToken"] = token.access_token
         headers["vehicleId"] = vehicle.id
         headers["pAuth"] = self._get_pin_token(token, vehicle)
-        # setsoc expects the SPA channel plus portal extras on kiaconnect (Hyundai-Kia-Connect/kia_uvo#957)
-        headers["from"] = "SPA"
-        if BRANDS[self.brand] != BRAND_HYUNDAI:
-            headers["offset"] = "-8"
-            headers["priority"] = "u=1, i"
-            headers["Referer"] = f"https://{self.BASE_URL}/remote/"
-
-        payload = {
-            "tsoc": [
-                {
-                    "plugType": 0,
-                    "level": dc,
-                },
-                {
-                    "plugType": 1,
-                    "level": ac,
-                },
-            ],
-            "pin": token.pin,
-        }
+        payload: dict[str, Any]
+        if vehicle.generation == "G3":
+            # kiaconnect.ca uses socset for CCS2 cars; a 2026 EV9 rejects evc/setsoc (7999)
+            url = self.API_URL + "v2/ev/reserv/socset"
+            payload = {
+                "pin": token.pin,
+                "targetSOClist": [
+                    {"plugType": 0, "targetSOClevel": dc},
+                    {"plugType": 1, "targetSOClevel": ac},
+                ],
+            }
+        else:
+            url = self.API_URL + "evc/setsoc"
+            # setsoc expects the SPA channel plus portal extras on kiaconnect (Hyundai-Kia-Connect/kia_uvo#957)
+            headers["from"] = "SPA"
+            if BRANDS[self.brand] != BRAND_HYUNDAI:
+                headers["offset"] = "-8"
+                headers["priority"] = "u=1, i"
+                headers["Referer"] = f"https://{self.BASE_URL}/remote/"
+            payload = {
+                "tsoc": [
+                    {
+                        "plugType": 0,
+                        "level": dc,
+                    },
+                    {
+                        "plugType": 1,
+                        "level": ac,
+                    },
+                ],
+                "pin": token.pin,
+            }
 
         _LOGGER.debug(
             f"{DOMAIN} - Planned set_charge_limits payload {self._mask_sensitive_data(payload)}"
